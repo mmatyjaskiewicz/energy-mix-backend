@@ -14,6 +14,7 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
 
         var result = dailyData
             .Select(CalculateEnergyMix)
+            .Take(3)
             .ToList();
 
         return result;
@@ -110,7 +111,14 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
     
     private async Task<List<DailyGenerationData>> GetGenerationDataAsync(int days)
     {
-        var from = DateTime.UtcNow;
+        var londonZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+
+        var londonNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, londonZone);
+
+        var startOfDay = londonNow.Date;
+
+        var from = TimeZoneInfo.ConvertTimeToUtc(startOfDay, londonZone);
+        
         var to = from.AddDays(days);
         
         var rawData = await carbonIntensityClient.GetCarbonIntensityDataAsync(from, to);
@@ -120,7 +128,9 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
     
     private List<DailyGenerationData> SplitByDay(GenerationResponse dataToSplit)
     {
-        var groupedByDay = dataToSplit.Intervals.GroupBy(x => x.From.Date);
+        var londonZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+
+        var groupedByDay = dataToSplit.Intervals.GroupBy(x => TimeZoneInfo.ConvertTimeFromUtc(x.From, londonZone).Date);
         
         var dailyResponses = groupedByDay
             .Select(day => new DailyGenerationData
