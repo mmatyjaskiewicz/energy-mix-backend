@@ -11,17 +11,25 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         
+        var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()!;
+        
         builder.Services.AddControllers();
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-        builder.Services.AddHttpClient<ICarbonIntensityClient, CarbonIntensityClient>();
         builder.Services.AddScoped<ICarbonIntensityService, CarbonIntensityService>();
+        
+        builder.Services.AddHttpClient<ICarbonIntensityClient, CarbonIntensityClient>(client =>
+        {
+            client.BaseAddress = new Uri(builder.Configuration["CarbonIntensityApi:BaseUrl"]!);
+
+            client.Timeout = TimeSpan.FromSeconds(builder.Configuration.GetValue<int>("CarbonIntensityApi:TimeoutSeconds"));
+        });
         
         builder.Services.AddCors(options =>
         {
             options.AddPolicy("AllowFrontend", policy =>
             {
-                policy.WithOrigins("http://localhost:4200", "https://energy-mix-frontend-hn7h.onrender.com")
+                policy.WithOrigins(allowedOrigins)
                     .AllowAnyHeader()
                     .AllowAnyMethod()
                     .AllowCredentials();

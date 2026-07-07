@@ -12,7 +12,7 @@ public class CarbonIntensityClient(HttpClient httpClient) : ICarbonIntensityClie
         var fromString = from.ToString("yyyy-MM-ddTHH:mmZ");
         var toString = to.ToString("yyyy-MM-ddTHH:mmZ");
         
-        var url = $"https://api.carbonintensity.org.uk/generation/{fromString}/{toString}";
+        var url = $"generation/{fromString}/{toString}";
         
         var response = await httpClient.GetAsync(url);
         
