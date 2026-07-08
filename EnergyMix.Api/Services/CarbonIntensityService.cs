@@ -100,10 +100,14 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
         var cleanEnergyPercentage = averages
             .Where(x => x.Fuel == "biomass" || x.Fuel == "nuclear" || x.Fuel == "hydro" || x.Fuel == "solar" || x.Fuel == "wind")
             .Sum(x => x.AveragePercentage);
+        
+        var londonZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+        
+        var londonDate = TimeZoneInfo.ConvertTimeFromUtc(day.Intervals.First().From, londonZone);
 
         return new EnergyMixResponse
         {
-            Date = DateOnly.FromDateTime(day.Intervals.First().From),
+            Date = DateOnly.FromDateTime(londonDate),
             Sources = averages,
             CleanEnergyPercentage = Math.Round(cleanEnergyPercentage, 2)
         };
@@ -117,7 +121,7 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
 
         var startOfDay = londonNow.Date;
 
-        var from = TimeZoneInfo.ConvertTimeToUtc(startOfDay, londonZone);
+        var from = TimeZoneInfo.ConvertTimeToUtc(startOfDay, londonZone).AddMinutes(30);
         
         var to = from.AddDays(days);
         
