@@ -13,7 +13,7 @@ namespace EnergyMix.Api;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
         if (environment == "Development") DotEnv.Load(options: new DotEnvOptions(probeForEnv: true, overwriteExistingVars: false));
@@ -52,6 +52,12 @@ public class Program
         });
         
         var app = builder.Build();
+
+        if (app.Environment.IsDevelopment())
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            await DatabaseSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<EnergyMixDbContext>());
+        }
         
         app.UseHttpsRedirection();
         
@@ -66,6 +72,6 @@ public class Program
         
         app.MapGet("/", () => "Energy Mix API is running");
         
-        app.Run();
+        await app.RunAsync();
     }
 }

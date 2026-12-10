@@ -21,6 +21,25 @@ namespace EnergyMix.Api.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("EnergyMix.Api.Entities.ChargerEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("chargers", (string)null);
+                });
+
             modelBuilder.Entity("EnergyMix.Api.Entities.UserEntity", b =>
                 {
                     b.Property<Guid>("Id")
