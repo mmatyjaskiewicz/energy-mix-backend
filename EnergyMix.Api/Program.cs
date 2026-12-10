@@ -1,3 +1,4 @@
+using dotenv.net;
 using EnergyMix.Api.Clients;
 using EnergyMix.Api.Exceptions;
 using EnergyMix.Api.Interfaces;
@@ -10,6 +11,9 @@ public class Program
 {
     public static void Main(string[] args)
     {
+        var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        if (environment == "Development") DotEnv.Load(options: new DotEnvOptions(probeForEnv: true, overwriteExistingVars: false));
+
         var builder = WebApplication.CreateBuilder(args);
         
         var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()!;
