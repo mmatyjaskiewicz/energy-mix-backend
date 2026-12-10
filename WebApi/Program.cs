@@ -1,5 +1,5 @@
 using dotenv.net;
-using Infrastructure;
+using Infrastructure.Extensions;
 using WebApi.Extensions;
 
 namespace WebApi;
