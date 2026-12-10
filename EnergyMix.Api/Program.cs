@@ -2,6 +2,7 @@ using EnergyMix.Api.Clients;
 using EnergyMix.Api.Exceptions;
 using EnergyMix.Api.Interfaces;
 using EnergyMix.Api.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EnergyMix.Api;
 
@@ -14,6 +15,7 @@ public class Program
         var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()!;
         
         builder.Services.AddControllers();
+        builder.Services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = _ => new BadRequestObjectResult(new { success = false, error = "Request validation failed." }));
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddScoped<ICarbonIntensityService, CarbonIntensityService>();
