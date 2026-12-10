@@ -1,14 +1,13 @@
 using Application.Interfaces;
 using Application.Services;
 using dotenv.net;
+using Infrastructure;
 using Infrastructure.Clients;
 using WebApi.Exceptions;
 using WebApi.Extensions;
 using WebApi.Interfaces;
-using WebApi.Persistence;
 using WebApi.Repositories;
 using WebApi.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi;
@@ -29,7 +28,7 @@ public class Program
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddScoped<ICarbonIntensityService, CarbonIntensityService>();
-        builder.Services.AddDbContext<EnergyMixDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Services.AddPersistence(builder.Configuration.GetConnectionString("DefaultConnection"));
         builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
         builder.Services.AddScoped<UserService>();
@@ -60,8 +59,7 @@ public class Program
 
         if (app.Environment.IsDevelopment())
         {
-            await using var scope = app.Services.CreateAsyncScope();
-            await DatabaseSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<EnergyMixDbContext>());
+            await app.Services.InitializeDatabaseAsync();
         }
         
         app.UseHttpsRedirection();

@@ -1,6 +1,6 @@
 using Domain.Entities;
 using WebApi.Interfaces;
-using WebApi.Persistence;
+using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace WebApi.Repositories;

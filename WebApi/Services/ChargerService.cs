@@ -1,5 +1,5 @@
 using WebApi.DTOs.Responses;
-using WebApi.Persistence;
+using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace WebApi.Services;

@@ -1,7 +1,7 @@
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace WebApi.Persistence;
+namespace Infrastructure.Persistence;
 
 public class EnergyMixDbContext(DbContextOptions<EnergyMixDbContext> options) : DbContext(options)
 {

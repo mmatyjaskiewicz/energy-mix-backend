@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace WebApi.Persistence.Migrations
+namespace Infrastructure.Persistence.Migrations
 {
     public partial class AddChargersTable : Migration
     {

@@ -1,9 +1,9 @@
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace WebApi.Persistence;
+namespace Infrastructure.Persistence;
 
-public static class DatabaseSeeder
+internal static class DatabaseSeeder
 {
     public static async Task SeedAsync(EnergyMixDbContext dbContext)
     {
