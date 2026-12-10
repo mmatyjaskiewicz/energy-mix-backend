@@ -121,9 +121,9 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
 
         var startOfDay = londonNow.Date;
 
-        var from = TimeZoneInfo.ConvertTimeToUtc(startOfDay, londonZone).AddMinutes(30);
+        var from = TimeZoneInfo.ConvertTimeToUtc(startOfDay, londonZone);
         
-        var to = from.AddDays(days);
+        var to = TimeZoneInfo.ConvertTimeToUtc(startOfDay.AddDays(days), londonZone);
         
         var rawData = await carbonIntensityClient.GetCarbonIntensityDataAsync(from, to);
         
