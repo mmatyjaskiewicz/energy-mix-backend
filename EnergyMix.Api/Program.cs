@@ -32,6 +32,7 @@ public class Program
         builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
         builder.Services.AddScoped<UserService>();
         builder.Services.AddScoped<ReservationService>();
+        builder.Services.AddScoped<ChargerService>();
         builder.Services.AddSingleton<TokenService>();
         builder.Services.AddJwtAuthentication(builder.Configuration);
         
