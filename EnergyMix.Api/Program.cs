@@ -1,8 +1,12 @@
 using dotenv.net;
 using EnergyMix.Api.Clients;
 using EnergyMix.Api.Exceptions;
+using EnergyMix.Api.Extensions;
 using EnergyMix.Api.Interfaces;
+using EnergyMix.Api.Persistence;
+using EnergyMix.Api.Repositories;
 using EnergyMix.Api.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnergyMix.Api;
@@ -23,6 +27,11 @@ public class Program
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddScoped<ICarbonIntensityService, CarbonIntensityService>();
+        builder.Services.AddDbContext<EnergyMixDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddScoped<UserService>();
+        builder.Services.AddSingleton<TokenService>();
+        builder.Services.AddJwtAuthentication(builder.Configuration);
         
         builder.Services.AddHttpClient<ICarbonIntensityClient, CarbonIntensityClient>(client =>
         {
@@ -50,6 +59,7 @@ public class Program
         
         app.UseExceptionHandler();
 
+        app.UseAuthentication();
         app.UseAuthorization();
         
         app.MapControllers();
