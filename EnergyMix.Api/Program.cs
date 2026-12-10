@@ -1,15 +1,23 @@
+using dotenv.net;
 using EnergyMix.Api.Clients;
 using EnergyMix.Api.Exceptions;
+using EnergyMix.Api.Extensions;
 using EnergyMix.Api.Interfaces;
+using EnergyMix.Api.Persistence;
+using EnergyMix.Api.Repositories;
 using EnergyMix.Api.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnergyMix.Api;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
+        var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+        if (environment == "Development") DotEnv.Load(options: new DotEnvOptions(probeForEnv: true, overwriteExistingVars: false));
+
         var builder = WebApplication.CreateBuilder(args);
         
         var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()!;
@@ -19,6 +27,14 @@ public class Program
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddScoped<ICarbonIntensityService, CarbonIntensityService>();
+        builder.Services.AddDbContext<EnergyMixDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+        builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
+        builder.Services.AddScoped<UserService>();
+        builder.Services.AddScoped<ReservationService>();
+        builder.Services.AddScoped<ChargerService>();
+        builder.Services.AddSingleton<TokenService>();
+        builder.Services.AddJwtAuthentication(builder.Configuration);
         
         builder.Services.AddHttpClient<ICarbonIntensityClient, CarbonIntensityClient>(client =>
         {
@@ -39,6 +55,12 @@ public class Program
         });
         
         var app = builder.Build();
+
+        if (app.Environment.IsDevelopment())
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            await DatabaseSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<EnergyMixDbContext>());
+        }
         
         app.UseHttpsRedirection();
         
@@ -46,12 +68,13 @@ public class Program
         
         app.UseExceptionHandler();
 
+        app.UseAuthentication();
         app.UseAuthorization();
         
         app.MapControllers();
         
         app.MapGet("/", () => "Energy Mix API is running");
         
-        app.Run();
+        await app.RunAsync();
     }
 }
