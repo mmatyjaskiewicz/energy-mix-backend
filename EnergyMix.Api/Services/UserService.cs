@@ -1,10 +1,34 @@
 using EnergyMix.Api.DTOs.Responses;
+using EnergyMix.Api.Entities;
 using EnergyMix.Api.Interfaces;
 
 namespace EnergyMix.Api.Services;
 
 public class UserService(IUserRepository userRepository)
 {
+    public async Task<UserResponse?> CreateUserAsync(string username, string password)
+    {
+        if (await userRepository.UserExistsAsync(username)) return null;
+
+        var user = new UserEntity
+        {
+            Id = Guid.NewGuid(),
+            Username = username,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password)
+        };
+
+        await userRepository.CreateUserAsync(user);
+        return new UserResponse(user.Id, user.Username);
+    }
+
+    public async Task<UserResponse?> AuthenticateAsync(string username, string password)
+    {
+        var user = await userRepository.GetUserByUsernameAsync(username);
+        if (user is null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash)) return null;
+
+        return new UserResponse(user.Id, user.Username);
+    }
+
     public Task<bool> UserExistsAsync(string username)
     {
         return userRepository.UserExistsAsync(username);
