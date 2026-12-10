@@ -4,30 +4,6 @@ Energy Mix API is a .NET Web API application that integrates with the UK Carbon 
 
 The application provides energy mix statistics, clean energy calculations, and optimal EV charging window recommendations based on forecasted generation data.
 
-## Local development
-
-Copy `.env.example` to `.env`.
-
-PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-macOS or Linux:
-
-```sh
-cp .env.example .env
-```
-
-Start the API with Docker Compose:
-
-```sh
-docker compose up --build
-```
-
-The API is available at `http://localhost:8080`. Run the backend tests with `dotnet test EnergyMix.sln`.
-
 ## Features
 
 - Integration with Carbon Intensity API
