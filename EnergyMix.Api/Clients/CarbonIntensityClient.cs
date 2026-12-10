@@ -14,16 +14,27 @@ public class CarbonIntensityClient(HttpClient httpClient) : ICarbonIntensityClie
         
         var url = $"generation/{fromString}/{toString}";
         
-        var response = await httpClient.GetAsync(url);
-        
-        if(!response.IsSuccessStatusCode)
+        try
         {
-            throw new ExternalApiException("Carbon Intensity API is unavailable.");
+            using var response = await httpClient.GetAsync(url);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new ExternalApiException("Carbon Intensity API is unavailable.");
+            }
+
+            var json = await response.Content.ReadAsStringAsync();
+            var result = JsonSerializer.Deserialize<GenerationResponse>(json, new JsonSerializerOptions { WriteIndented = true });
+
+            return result ?? new GenerationResponse();
         }
-        
-        var json = await response.Content.ReadAsStringAsync();
-        var result = JsonSerializer.Deserialize<GenerationResponse>(json, new JsonSerializerOptions { WriteIndented = true });
-        
-        return result ?? new GenerationResponse();
+        catch (HttpRequestException)
+        {
+            throw new ExternalApiException("Carbon Intensity API could not be reached.");
+        }
+        catch (OperationCanceledException)
+        {
+            throw new ExternalApiException("Carbon Intensity API request timed out.");
+        }
     }
 }

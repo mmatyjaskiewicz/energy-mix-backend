@@ -46,20 +46,26 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
         
         decimal bestAverage = 0;
         int bestStartIndex = 0;
+        var hasBestWindow = false;
 
         for (var i = 0; i <= intervalPercentages.Count - windowSize; i++)
         {
+            if (Enumerable.Range(i, windowSize - 1).Any(offset => intervalPercentages[offset].Interval.To != intervalPercentages[offset + 1].Interval.From)) continue;
+
             var currentAverage = intervalPercentages
                 .Skip(i)
                 .Take(windowSize)
                 .Average(x => x.CleanEnergyPercentage);
 
-            if (currentAverage > bestAverage)
+            if (!hasBestWindow || currentAverage > bestAverage)
             {
                 bestAverage = currentAverage;
                 bestStartIndex = i;
+                hasBestWindow = true;
             }
         }
+
+        if (!hasBestWindow) throw new ExternalApiException("The forecast does not contain a complete charging window.");
         
         var startInterval = intervals[bestStartIndex];
         var endInterval = intervals[bestStartIndex + windowSize - 1];
@@ -121,9 +127,9 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
 
         var startOfDay = londonNow.Date;
 
-        var from = TimeZoneInfo.ConvertTimeToUtc(startOfDay, londonZone).AddMinutes(30);
+        var from = TimeZoneInfo.ConvertTimeToUtc(startOfDay, londonZone);
         
-        var to = from.AddDays(days);
+        var to = TimeZoneInfo.ConvertTimeToUtc(startOfDay.AddDays(days), londonZone);
         
         var rawData = await carbonIntensityClient.GetCarbonIntensityDataAsync(from, to);
         
