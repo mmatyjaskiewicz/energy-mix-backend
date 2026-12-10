@@ -1,27 +1,17 @@
 using Application.Interfaces;
-using Infrastructure.Persistence;
-using Infrastructure.Repositories;
-using Microsoft.EntityFrameworkCore;
+using Infrastructure.Authentication;
+using Infrastructure.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddPersistence(this IServiceCollection services, string? connectionString)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string? connectionString)
     {
-        services.AddDbContext<EnergyMixDbContext>(options => options.UseNpgsql(connectionString));
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IChargerRepository, ChargerRepository>();
-        services.AddScoped<IReservationRepository, ReservationRepository>();
+        services.AddPersistence(connectionString);
+        services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
+        services.AddSingleton<TokenService>();
         return services;
-    }
-
-    public static async Task InitializeDatabaseAsync(this IServiceProvider services)
-    {
-        await using var scope = services.CreateAsyncScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<EnergyMixDbContext>();
-        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-        await DatabaseSeeder.SeedAsync(dbContext, passwordHasher);
     }
 }
