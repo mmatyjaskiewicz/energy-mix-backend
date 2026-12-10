@@ -1,5 +1,5 @@
 using WebApi.DTOs.Responses;
-using WebApi.Entities;
+using Domain.Entities;
 using WebApi.Interfaces;
 
 namespace WebApi.Services;

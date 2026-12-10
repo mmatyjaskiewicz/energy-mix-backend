@@ -1,6 +1,6 @@
 using WebApi.DTOs.Requests;
 using WebApi.DTOs.Responses;
-using WebApi.Entities;
+using Domain.Entities;
 using WebApi.Exceptions;
 using WebApi.Interfaces;
 

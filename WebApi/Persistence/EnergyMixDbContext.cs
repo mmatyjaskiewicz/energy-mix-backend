@@ -1,4 +1,4 @@
-using WebApi.Entities;
+using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace WebApi.Persistence;

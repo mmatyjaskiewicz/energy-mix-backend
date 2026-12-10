@@ -21,7 +21,7 @@ namespace WebApi.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("WebApi.Entities.ChargerEntity", b =>
+            modelBuilder.Entity("Domain.Entities.ChargerEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -40,7 +40,7 @@ namespace WebApi.Persistence.Migrations
                     b.ToTable("chargers", (string)null);
                 });
 
-            modelBuilder.Entity("WebApi.Entities.ReservationEntity", b =>
+            modelBuilder.Entity("Domain.Entities.ReservationEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -67,7 +67,7 @@ namespace WebApi.Persistence.Migrations
                     b.ToTable("reservations", (string)null);
                 });
 
-            modelBuilder.Entity("WebApi.Entities.UserEntity", b =>
+            modelBuilder.Entity("Domain.Entities.UserEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -89,15 +89,15 @@ namespace WebApi.Persistence.Migrations
                     b.ToTable("users", (string)null);
                 });
 
-            modelBuilder.Entity("WebApi.Entities.ReservationEntity", b =>
+            modelBuilder.Entity("Domain.Entities.ReservationEntity", b =>
                 {
-                    b.HasOne("WebApi.Entities.ChargerEntity", null)
+                    b.HasOne("Domain.Entities.ChargerEntity", null)
                         .WithMany()
                         .HasForeignKey("ChargerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("WebApi.Entities.UserEntity", null)
+                    b.HasOne("Domain.Entities.UserEntity", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)

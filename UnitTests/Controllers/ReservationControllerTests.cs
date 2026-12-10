@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using WebApi.Controllers;
 using WebApi.DTOs.Requests;
-using WebApi.Entities;
+using Domain.Entities;
 using WebApi.Interfaces;
 using WebApi.Services;
 using Microsoft.AspNetCore.Http;

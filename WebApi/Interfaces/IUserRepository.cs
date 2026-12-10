@@ -1,4 +1,4 @@
-using WebApi.Entities;
+using Domain.Entities;
 
 namespace WebApi.Interfaces;
 

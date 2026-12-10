@@ -23,7 +23,7 @@ namespace WebApi.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("WebApi.Entities.ChargerEntity", b =>
+            modelBuilder.Entity("Domain.Entities.ChargerEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -42,7 +42,7 @@ namespace WebApi.Persistence.Migrations
                     b.ToTable("chargers", (string)null);
                 });
 
-            modelBuilder.Entity("WebApi.Entities.UserEntity", b =>
+            modelBuilder.Entity("Domain.Entities.UserEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()

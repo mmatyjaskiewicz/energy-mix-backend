@@ -1,4 +1,4 @@
-namespace WebApi.Entities;
+namespace Domain.Entities;
 
 public class ChargerEntity
 {
