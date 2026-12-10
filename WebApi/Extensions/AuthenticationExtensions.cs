@@ -1,5 +1,5 @@
 using System.Text;
-using WebApi.Settings;
+using Infrastructure.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 

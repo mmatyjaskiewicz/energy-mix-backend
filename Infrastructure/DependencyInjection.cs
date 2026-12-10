@@ -1,4 +1,6 @@
+using Application.Interfaces;
 using Infrastructure.Persistence;
+using Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,12 +10,16 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddPersistence(this IServiceCollection services, string? connectionString)
     {
-        return services.AddDbContext<EnergyMixDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<EnergyMixDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddScoped<IUserRepository, UserRepository>();
+        return services;
     }
 
     public static async Task InitializeDatabaseAsync(this IServiceProvider services)
     {
         await using var scope = services.CreateAsyncScope();
-        await DatabaseSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<EnergyMixDbContext>());
+        var dbContext = scope.ServiceProvider.GetRequiredService<EnergyMixDbContext>();
+        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        await DatabaseSeeder.SeedAsync(dbContext, passwordHasher);
     }
 }

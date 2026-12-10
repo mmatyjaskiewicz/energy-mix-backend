@@ -1,4 +1,4 @@
-namespace WebApi.Settings;
+namespace Infrastructure.Authentication;
 
 public class JwtSettings
 {

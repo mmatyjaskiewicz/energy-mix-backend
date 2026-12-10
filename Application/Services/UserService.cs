@@ -1,10 +1,10 @@
-using WebApi.DTOs.Responses;
+using Application.DTOs.Responses;
+using Application.Interfaces;
 using Domain.Entities;
-using WebApi.Interfaces;
 
-namespace WebApi.Services;
+namespace Application.Services;
 
-public class UserService(IUserRepository userRepository)
+public class UserService(IUserRepository userRepository, IPasswordHasher passwordHasher)
 {
     public async Task<UserResponse?> CreateUserAsync(string username, string password)
     {
@@ -14,7 +14,7 @@ public class UserService(IUserRepository userRepository)
         {
             Id = Guid.NewGuid(),
             Username = username,
-            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password)
+            PasswordHash = passwordHasher.HashPassword(password)
         };
 
         await userRepository.CreateUserAsync(user);
@@ -24,7 +24,7 @@ public class UserService(IUserRepository userRepository)
     public async Task<UserResponse?> AuthenticateAsync(string username, string password)
     {
         var user = await userRepository.GetUserByUsernameAsync(username);
-        if (user is null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash)) return null;
+        if (user is null || !passwordHasher.VerifyPassword(password, user.PasswordHash)) return null;
 
         return new UserResponse(user.Id, user.Username);
     }

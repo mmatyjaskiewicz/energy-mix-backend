@@ -1,7 +1,8 @@
-using WebApi.DTOs.Requests;
-using WebApi.Services;
+using Application.Services;
+using Infrastructure.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebApi.DTOs.Requests;
 
 namespace WebApi.Controllers;
 

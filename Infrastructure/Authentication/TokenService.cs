@@ -1,12 +1,11 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using WebApi.DTOs.Responses;
-using WebApi.Settings;
+using Application.DTOs.Responses;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-namespace WebApi.Services;
+namespace Infrastructure.Authentication;
 
 public class TokenService(IOptions<JwtSettings> options)
 {

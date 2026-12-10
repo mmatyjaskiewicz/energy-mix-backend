@@ -2,6 +2,7 @@ using Application.Interfaces;
 using Application.Services;
 using dotenv.net;
 using Infrastructure;
+using Infrastructure.Authentication;
 using Infrastructure.Clients;
 using WebApi.Exceptions;
 using WebApi.Extensions;
@@ -29,8 +30,8 @@ public class Program
         builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddScoped<ICarbonIntensityService, CarbonIntensityService>();
         builder.Services.AddPersistence(builder.Configuration.GetConnectionString("DefaultConnection"));
-        builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
+        builder.Services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         builder.Services.AddScoped<UserService>();
         builder.Services.AddScoped<ReservationService>();
         builder.Services.AddScoped<ChargerService>();

@@ -1,3 +1,3 @@
-namespace WebApi.DTOs.Responses;
+namespace Application.DTOs.Responses;
 
 public record UserResponse(Guid Id, string Username);

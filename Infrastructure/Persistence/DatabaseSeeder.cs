@@ -1,3 +1,4 @@
+using Application.Interfaces;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -5,7 +6,7 @@ namespace Infrastructure.Persistence;
 
 internal static class DatabaseSeeder
 {
-    public static async Task SeedAsync(EnergyMixDbContext dbContext)
+    public static async Task SeedAsync(EnergyMixDbContext dbContext, IPasswordHasher passwordHasher)
     {
         await dbContext.Database.MigrateAsync();
 
@@ -23,7 +24,7 @@ internal static class DatabaseSeeder
 
         if (!await dbContext.Users.AnyAsync(user => user.Username == "User"))
         {
-            dbContext.Users.Add(new UserEntity { Id = Guid.NewGuid(), Username = "User", PasswordHash = BCrypt.Net.BCrypt.HashPassword("password") });
+            dbContext.Users.Add(new UserEntity { Id = Guid.NewGuid(), Username = "User", PasswordHash = passwordHasher.HashPassword("password") });
         }
 
         await dbContext.SaveChangesAsync();
