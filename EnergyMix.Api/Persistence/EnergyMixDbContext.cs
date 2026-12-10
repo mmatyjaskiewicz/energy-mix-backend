@@ -9,6 +9,7 @@ public class EnergyMixDbContext(DbContextOptions<EnergyMixDbContext> options) : 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<UserEntity>().ToTable("users");
         modelBuilder.Entity<UserEntity>().HasIndex(user => user.Username).IsUnique();
     }
 }
