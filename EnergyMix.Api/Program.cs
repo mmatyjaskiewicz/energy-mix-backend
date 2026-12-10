@@ -29,6 +29,7 @@ public class Program
         builder.Services.AddScoped<ICarbonIntensityService, CarbonIntensityService>();
         builder.Services.AddDbContext<EnergyMixDbContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
         builder.Services.AddScoped<IUserRepository, UserRepository>();
+        builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
         builder.Services.AddScoped<UserService>();
         builder.Services.AddSingleton<TokenService>();
         builder.Services.AddJwtAuthentication(builder.Configuration);
