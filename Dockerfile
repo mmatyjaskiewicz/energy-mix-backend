@@ -4,9 +4,9 @@ WORKDIR /src
 
 COPY . .
 
-RUN dotnet restore EnergyMix.Api/EnergyMix.Api.csproj
+RUN dotnet restore WebApi/WebApi.csproj
 
-RUN dotnet publish EnergyMix.Api/EnergyMix.Api.csproj -c Release -o /app/publish
+RUN dotnet publish WebApi/WebApi.csproj -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
 
@@ -18,4 +18,4 @@ EXPOSE 8080
 
 ENV ASPNETCORE_URLS=http://+:8080
 
-ENTRYPOINT ["dotnet", "EnergyMix.Api.dll"]
+ENTRYPOINT ["dotnet", "WebApi.dll"]

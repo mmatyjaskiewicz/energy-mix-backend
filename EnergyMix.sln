@@ -1,8 +1,8 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EnergyMix.Api", "EnergyMix.Api\EnergyMix.Api.csproj", "{4DE72CFE-8E92-4F89-BB78-9F1BD11A13F3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApi", "WebApi\WebApi.csproj", "{4DE72CFE-8E92-4F89-BB78-9F1BD11A13F3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EnergyMix.Tests", "EnergyMix.Tests\EnergyMix.Tests.csproj", "{2D535352-2E1B-4F40-9F7B-BBACA19D3799}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitTests", "UnitTests\UnitTests.csproj", "{2D535352-2E1B-4F40-9F7B-BBACA19D3799}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
