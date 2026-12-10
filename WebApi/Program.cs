@@ -1,5 +1,7 @@
+using Application.Interfaces;
+using Application.Services;
 using dotenv.net;
-using WebApi.Clients;
+using Infrastructure.Clients;
 using WebApi.Exceptions;
 using WebApi.Extensions;
 using WebApi.Interfaces;

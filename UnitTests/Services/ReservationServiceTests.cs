@@ -1,3 +1,4 @@
+using Application.Exceptions;
 using WebApi.DTOs.Requests;
 using WebApi.DTOs.Responses;
 using Domain.Entities;

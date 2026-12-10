@@ -1,5 +1,5 @@
-using WebApi.Clients;
-using WebApi.Exceptions;
+using Application.Exceptions;
+using Infrastructure.Clients;
 
 namespace UnitTests.Clients;
 

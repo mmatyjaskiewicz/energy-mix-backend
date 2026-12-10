@@ -1,9 +1,10 @@
-﻿using System.Text.Json;
-using WebApi.DTOs.External;
-using WebApi.Exceptions;
-using WebApi.Interfaces;
+using System.Text.Json;
+using Application.Exceptions;
+using Application.Interfaces;
+using Application.Models;
+using WireGenerationResponse = Infrastructure.DTOs.External.GenerationResponse;
 
-namespace WebApi.Clients;
+namespace Infrastructure.Clients;
 
 public class CarbonIntensityClient(HttpClient httpClient) : ICarbonIntensityClient
 {
@@ -24,9 +25,18 @@ public class CarbonIntensityClient(HttpClient httpClient) : ICarbonIntensityClie
             }
 
             var json = await response.Content.ReadAsStringAsync();
-            var result = JsonSerializer.Deserialize<GenerationResponse>(json, new JsonSerializerOptions { WriteIndented = true });
+            var result = JsonSerializer.Deserialize<WireGenerationResponse>(json, new JsonSerializerOptions { WriteIndented = true });
+            if (result is null) return new GenerationResponse();
 
-            return result ?? new GenerationResponse();
+            return new GenerationResponse
+            {
+                Intervals = result.Intervals.Select(interval => new GenerationInterval
+                {
+                    From = interval.From,
+                    To = interval.To,
+                    GenerationMix = interval.GenerationMix.Select(mix => new GenerationMix { Fuel = mix.Fuel, Perc = mix.Perc }).ToList()
+                }).ToList()
+            };
         }
         catch (HttpRequestException)
         {

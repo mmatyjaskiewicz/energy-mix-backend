@@ -1,5 +1,5 @@
 ﻿using WebApi.DTOs.Requests;
-using WebApi.Interfaces;
+using Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;

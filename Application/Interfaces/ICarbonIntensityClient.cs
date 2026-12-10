@@ -1,6 +1,6 @@
-﻿using WebApi.DTOs.External;
+using Application.Models;
 
-namespace WebApi.Interfaces;
+namespace Application.Interfaces;
 
 public interface ICarbonIntensityClient
 {

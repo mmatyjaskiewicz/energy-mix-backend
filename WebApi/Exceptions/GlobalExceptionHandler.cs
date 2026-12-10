@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+﻿using Application.Exceptions;
+using Microsoft.AspNetCore.Diagnostics;
 
 namespace WebApi.Exceptions;
 

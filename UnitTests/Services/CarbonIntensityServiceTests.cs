@@ -1,7 +1,7 @@
-﻿using WebApi.DTOs.External;
-using WebApi.Exceptions;
-using WebApi.Interfaces;
-using WebApi.Services;
+﻿using Application.Models;
+using Application.Exceptions;
+using Application.Interfaces;
+using Application.Services;
 using Moq;
 
 namespace UnitTests.Services;

@@ -1,7 +1,7 @@
-﻿using WebApi.DTOs.Responses;
+using Application.DTOs.Responses;
 
 
-namespace WebApi.Interfaces;
+namespace Application.Interfaces;
 
 public interface ICarbonIntensityService
 {

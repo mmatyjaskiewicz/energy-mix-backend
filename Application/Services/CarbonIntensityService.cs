@@ -1,10 +1,10 @@
-﻿using WebApi.DTOs.External;
-using WebApi.DTOs.Responses;
-using WebApi.DTOs.Results;
-using WebApi.Exceptions;
-using WebApi.Interfaces;
+using Application.DTOs.Responses;
+using Application.DTOs.Results;
+using Application.Exceptions;
+using Application.Interfaces;
+using Application.Models;
 
-namespace WebApi.Services;
+namespace Application.Services;
 
 public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient) : ICarbonIntensityService
 {
