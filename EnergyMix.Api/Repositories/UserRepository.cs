@@ -22,4 +22,9 @@ public class UserRepository(EnergyMixDbContext dbContext) : IUserRepository
     {
         return dbContext.Users.SingleOrDefaultAsync(user => user.Id == userId);
     }
+
+    public Task<bool> UserExistsAsync(string username)
+    {
+        return dbContext.Users.AnyAsync(user => user.Username == username);
+    }
 }
