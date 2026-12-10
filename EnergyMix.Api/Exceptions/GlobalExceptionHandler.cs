@@ -8,14 +8,14 @@ public class GlobalExceptionHandler : IExceptionHandler
     {
         var statusCode = exception switch
         {
-            InvalidHoursException => StatusCodes.Status400BadRequest, 
+            InvalidHoursException or InvalidReservationException => StatusCodes.Status400BadRequest,
             ExternalApiException => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status500InternalServerError
         };
 
         var message = exception switch
         {
-            InvalidHoursException => exception.Message, 
+            InvalidHoursException or InvalidReservationException => exception.Message,
             ExternalApiException => exception.Message,
             _ => "Internal server error"
         };

@@ -40,6 +40,33 @@ namespace EnergyMix.Api.Persistence.Migrations
                     b.ToTable("chargers", (string)null);
                 });
 
+            modelBuilder.Entity("EnergyMix.Api.Entities.ReservationEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ChargerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ChargerId", "StartsAtUtc");
+
+                    b.ToTable("reservations", (string)null);
+                });
+
             modelBuilder.Entity("EnergyMix.Api.Entities.UserEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -60,6 +87,21 @@ namespace EnergyMix.Api.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("EnergyMix.Api.Entities.ReservationEntity", b =>
+                {
+                    b.HasOne("EnergyMix.Api.Entities.ChargerEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ChargerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EnergyMix.Api.Entities.UserEntity", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
