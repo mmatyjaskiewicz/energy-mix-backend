@@ -1,10 +1,8 @@
+using Application.DTOs.Responses;
 using Application.Exceptions;
-using WebApi.DTOs.Requests;
-using WebApi.DTOs.Responses;
+using Application.Interfaces;
+using Application.Services;
 using Domain.Entities;
-using WebApi.Exceptions;
-using WebApi.Interfaces;
-using WebApi.Services;
 using Moq;
 
 namespace UnitTests.Services;
@@ -16,9 +14,10 @@ public class ReservationServiceTests
     {
         var repository = new Mock<IReservationRepository>(MockBehavior.Strict);
         var service = new ReservationService(repository.Object);
-        var request = new CreateReservationRequest(Guid.NewGuid(), DateTime.UtcNow.AddDays(1), hours);
+        var chargerId = Guid.NewGuid();
+        var startsAt = DateTime.UtcNow.AddDays(1);
 
-        await Assert.ThrowsAsync<InvalidHoursException>(() => service.CreateReservationAsync(Guid.NewGuid(), request));
+        await Assert.ThrowsAsync<InvalidHoursException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, hours));
     }
 
     [Fact]
@@ -26,9 +25,10 @@ public class ReservationServiceTests
     {
         var repository = new Mock<IReservationRepository>(MockBehavior.Strict);
         var service = new ReservationService(repository.Object);
-        var request = new CreateReservationRequest(Guid.NewGuid(), DateTime.UtcNow.AddDays(-1), 2);
+        var chargerId = Guid.NewGuid();
+        var startsAt = DateTime.UtcNow.AddDays(-1);
 
-        var exception = await Assert.ThrowsAsync<InvalidReservationException>(() => service.CreateReservationAsync(Guid.NewGuid(), request));
+        var exception = await Assert.ThrowsAsync<InvalidReservationException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, 2));
 
         Assert.Equal("Start time must be in the future.", exception.Message);
     }
@@ -39,9 +39,9 @@ public class ReservationServiceTests
         var repository = new Mock<IReservationRepository>(MockBehavior.Strict);
         var service = new ReservationService(repository.Object);
         var startsAt = DateTime.SpecifyKind(DateTime.UtcNow.AddDays(1), DateTimeKind.Unspecified);
-        var request = new CreateReservationRequest(Guid.NewGuid(), startsAt, 2);
+        var chargerId = Guid.NewGuid();
 
-        var exception = await Assert.ThrowsAsync<InvalidReservationException>(() => service.CreateReservationAsync(Guid.NewGuid(), request));
+        var exception = await Assert.ThrowsAsync<InvalidReservationException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, 2));
 
         Assert.Equal("Start time must include a UTC offset.", exception.Message);
     }
@@ -53,14 +53,14 @@ public class ReservationServiceTests
         var chargerId = Guid.NewGuid();
         var startsAtUtc = DateTime.UtcNow.Date.AddDays(2).AddHours(10);
         var endsAtUtc = startsAtUtc.AddHours(hours);
-        var request = new CreateReservationRequest(chargerId, startsAtUtc.ToLocalTime(), hours);
+        var startsAt = startsAtUtc.ToLocalTime();
         var repository = new Mock<IReservationRepository>();
         ReservationEntity? savedReservation = null;
         repository.Setup(repo => repo.CreateReservationAsync(It.IsAny<ReservationEntity>()))
             .Callback<ReservationEntity>(entry => savedReservation = entry).ReturnsAsync(ReservationCreationResult.Created);
         var service = new ReservationService(repository.Object);
 
-        var (result, reservation) = await service.CreateReservationAsync(userId, request);
+        var (result, reservation) = await service.CreateReservationAsync(userId, chargerId, startsAt, hours);
 
         Assert.Equal(ReservationCreationResult.Created, result);
         Assert.NotNull(savedReservation);

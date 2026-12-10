@@ -1,8 +1,8 @@
-using WebApi.DTOs.Requests;
-using WebApi.Interfaces;
-using WebApi.Services;
+using Application.Interfaces;
+using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using WebApi.DTOs.Requests;
 
 namespace WebApi.Controllers;
 
@@ -16,7 +16,7 @@ public class ReservationController(ReservationService reservationService) : Cont
     {
         if (!TryGetUserId(out var userId)) return Unauthorized();
 
-        var (result, reservation) = await reservationService.CreateReservationAsync(userId, request);
+        var (result, reservation) = await reservationService.CreateReservationAsync(userId, request.ChargerId, request.StartsAt, request.Hours);
         return result switch
         {
             ReservationCreationResult.Created => StatusCode(StatusCodes.Status201Created, reservation),

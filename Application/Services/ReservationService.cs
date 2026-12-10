@@ -1,31 +1,29 @@
+using Application.DTOs.Responses;
 using Application.Exceptions;
-using WebApi.DTOs.Requests;
-using WebApi.DTOs.Responses;
+using Application.Interfaces;
 using Domain.Entities;
-using WebApi.Exceptions;
-using WebApi.Interfaces;
 
-namespace WebApi.Services;
+namespace Application.Services;
 
 public class ReservationService(IReservationRepository reservationRepository)
 {
-    public async Task<(ReservationCreationResult Result, ReservationResponse? Reservation)> CreateReservationAsync(Guid userId, CreateReservationRequest request)
+    public async Task<(ReservationCreationResult Result, ReservationResponse? Reservation)> CreateReservationAsync(Guid userId, Guid chargerId, DateTime startsAt, int hours)
     {
-        if (request.ChargerId == Guid.Empty) throw new InvalidReservationException("Charger ID is required.");
-        if (request.Hours is < 1 or > 6) throw new InvalidHoursException();
-        if (request.StartsAt.Kind == DateTimeKind.Unspecified) throw new InvalidReservationException("Start time must include a UTC offset.");
+        if (chargerId == Guid.Empty) throw new InvalidReservationException("Charger ID is required.");
+        if (hours is < 1 or > 6) throw new InvalidHoursException();
+        if (startsAt.Kind == DateTimeKind.Unspecified) throw new InvalidReservationException("Start time must include a UTC offset.");
 
-        var startsAtUtc = request.StartsAt.ToUniversalTime();
+        var startsAtUtc = startsAt.ToUniversalTime();
         if (startsAtUtc <= DateTime.UtcNow) throw new InvalidReservationException("Start time must be in the future.");
-        if (startsAtUtc >= DateTime.MaxValue.AddHours(-request.Hours)) throw new InvalidReservationException("End time is outside the supported range.");
+        if (startsAtUtc >= DateTime.MaxValue.AddHours(-hours)) throw new InvalidReservationException("End time is outside the supported range.");
 
         var reservation = new ReservationEntity
         {
             Id = Guid.NewGuid(),
             UserId = userId,
-            ChargerId = request.ChargerId,
+            ChargerId = chargerId,
             StartsAtUtc = startsAtUtc,
-            EndsAtUtc = startsAtUtc.AddHours(request.Hours)
+            EndsAtUtc = startsAtUtc.AddHours(hours)
         };
 
         var result = await reservationRepository.CreateReservationAsync(reservation);

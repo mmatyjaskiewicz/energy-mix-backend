@@ -1,10 +1,10 @@
 using System.Data;
+using Application.Interfaces;
 using Domain.Entities;
-using WebApi.Interfaces;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace WebApi.Repositories;
+namespace Infrastructure.Repositories;
 
 public class ReservationRepository(EnergyMixDbContext dbContext) : IReservationRepository
 {

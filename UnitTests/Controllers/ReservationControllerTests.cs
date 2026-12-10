@@ -1,13 +1,13 @@
 using System.Security.Claims;
-using WebApi.Controllers;
-using WebApi.DTOs.Requests;
+using Application.Interfaces;
+using Application.Services;
 using Domain.Entities;
-using WebApi.Interfaces;
-using WebApi.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Moq;
+using WebApi.Controllers;
+using WebApi.DTOs.Requests;
 
 namespace UnitTests.Controllers;
 

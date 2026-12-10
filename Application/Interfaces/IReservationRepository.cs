@@ -1,6 +1,6 @@
 using Domain.Entities;
 
-namespace WebApi.Interfaces;
+namespace Application.Interfaces;
 
 public interface IReservationRepository
 {
