@@ -2,6 +2,7 @@ using Application.Services;
 using Infrastructure.Authentication;
 using Application.DTOs.Responses;
 using Application.Exceptions;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -16,8 +17,9 @@ public class AuthController(UserService userService, TokenService tokenService, 
 {
     [HttpPost("register")]
     [EnableRateLimiting(RateLimitingExtensions.AuthenticationPolicy)]
-    public async Task<ActionResult<UserResponse>> Register(RegisterRequest request)
+    public async Task<ActionResult<UserResponse>> Register(RegisterRequest request, [FromServices] IValidator<RegisterRequest> validator, CancellationToken cancellationToken)
     {
+        await validator.ValidateAndThrowAsync(request, cancellationToken);
         var user = await userService.CreateUserAsync(request.Username, request.Password);
         return StatusCode(StatusCodes.Status201Created, user);
     }
