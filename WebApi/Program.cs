@@ -20,6 +20,7 @@ public class Program
         app.UseHttpsRedirection();
         app.UseCors(CorsExtensions.AllowFrontendPolicy);
         app.UseExceptionHandler();
+        app.UseStatusCodePages();
         app.UseAuthentication();
         app.UseAuthorization();
 
