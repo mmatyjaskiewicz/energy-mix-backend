@@ -8,9 +8,9 @@ namespace Application.Services;
 
 public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient) : ICarbonIntensityService
 {
-    public async Task<List<EnergyMixResponse>> GetEnergyMixAsync(int days)
+    public async Task<List<EnergyMixResponse>> GetEnergyMixAsync(int days, CancellationToken cancellationToken = default)
     {
-        var dailyData = await GetGenerationDataAsync(days);
+        var dailyData = await GetGenerationDataAsync(days, cancellationToken);
 
         var result = dailyData
             .Select(CalculateEnergyMix)
@@ -20,14 +20,14 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
         return result;
     }
     
-    public async Task<ChargingWindowResponse> GetOptimalChargingWindowAsync(int hours)
+    public async Task<ChargingWindowResponse> GetOptimalChargingWindowAsync(int hours, CancellationToken cancellationToken = default)
     {
         if (hours < 1 || hours > 6)
         {
-            throw new InvalidHoursException();
+            throw new BadRequestException("Hours must be between 1 and 6.");
         }
         
-        var dailyData = await GetGenerationDataAsync(2);
+        var dailyData = await GetGenerationDataAsync(2, cancellationToken);
         
         var intervals = dailyData
             .SelectMany(day => day.Intervals)
@@ -119,7 +119,7 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
         };
     }
     
-    private async Task<List<DailyGenerationData>> GetGenerationDataAsync(int days)
+    private async Task<List<DailyGenerationData>> GetGenerationDataAsync(int days, CancellationToken cancellationToken)
     {
         var londonZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
 
@@ -131,7 +131,7 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
         
         var to = TimeZoneInfo.ConvertTimeToUtc(startOfDay.AddDays(days), londonZone);
         
-        var rawData = await carbonIntensityClient.GetCarbonIntensityDataAsync(from, to);
+        var rawData = await carbonIntensityClient.GetCarbonIntensityDataAsync(from, to, cancellationToken);
         
         return SplitByDay(rawData);
     }

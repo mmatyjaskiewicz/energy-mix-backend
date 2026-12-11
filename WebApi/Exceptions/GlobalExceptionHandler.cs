@@ -11,7 +11,7 @@ public class GlobalExceptionHandler(ProblemDetailsFactory problemDetailsFactory)
     {
         var (statusCode, detail) = exception switch
         {
-            BadRequestException or InvalidHoursException => (StatusCodes.Status400BadRequest, exception.Message),
+            BadRequestException => (StatusCodes.Status400BadRequest, exception.Message),
             UnauthorizedException => (StatusCodes.Status401Unauthorized, exception.Message),
             NotFoundException => (StatusCodes.Status404NotFound, exception.Message),
             ConflictException => (StatusCodes.Status409Conflict, exception.Message),
