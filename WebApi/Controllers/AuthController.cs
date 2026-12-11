@@ -2,7 +2,9 @@ using Application.Services;
 using Infrastructure.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using WebApi.DTOs.Requests;
+using WebApi.Extensions;
 
 namespace WebApi.Controllers;
 
@@ -11,6 +13,7 @@ namespace WebApi.Controllers;
 public class AuthController(UserService userService, TokenService tokenService, IWebHostEnvironment environment) : ControllerBase
 {
     [HttpPost("register")]
+    [EnableRateLimiting(RateLimitingExtensions.AuthenticationPolicy)]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
         var user = await userService.CreateUserAsync(request.Username, request.Password);
@@ -20,6 +23,7 @@ public class AuthController(UserService userService, TokenService tokenService, 
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting(RateLimitingExtensions.AuthenticationPolicy)]
     public async Task<IActionResult> Login(LoginRequest request)
     {
         var user = await userService.AuthenticateAsync(request.Username, request.Password);

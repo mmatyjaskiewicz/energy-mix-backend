@@ -1,3 +1,5 @@
+using Microsoft.Net.Http.Headers;
+
 namespace WebApi.Extensions;
 
 internal static class CorsExtensions
@@ -15,6 +17,7 @@ internal static class CorsExtensions
                 policy.WithOrigins(allowedOrigins)
                     .AllowAnyHeader()
                     .AllowAnyMethod()
+                    .WithExposedHeaders(HeaderNames.RetryAfter)
                     .AllowCredentials();
             });
         });

@@ -1,10 +1,13 @@
 ﻿using WebApi.DTOs.Requests;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using WebApi.Extensions;
 
 namespace WebApi.Controllers;
 
 [ApiController]
+[EnableRateLimiting(RateLimitingExtensions.CarbonIntensityPolicy)]
 [Route("api/[controller]")]
 public class CarbonIntensityController(ICarbonIntensityService carbonIntensityService) : ControllerBase
 {

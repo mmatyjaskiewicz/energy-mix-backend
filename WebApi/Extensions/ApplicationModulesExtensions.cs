@@ -8,6 +8,7 @@ internal static class ApplicationModulesExtensions
     {
         services.AddControllers();
         services.AddExceptionHandling();
+        services.AddApiRateLimiting(configuration);
         services.AddServices();
         services.AddInfrastructure(configuration.GetConnectionString("DefaultConnection"));
         services.AddJwtAuthentication(configuration);

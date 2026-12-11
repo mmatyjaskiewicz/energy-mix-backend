@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.WebUtilities;
 using WebApi.Exceptions;
 
 namespace WebApi.Extensions;
@@ -11,7 +12,13 @@ internal static class ExceptionHandlingExtensions
             options.CustomizeProblemDetails = context =>
             {
                 var problem = context.ProblemDetails;
-                problem.Detail ??= problem is HttpValidationProblemDetails ? "Request validation failed." : problem.Title;
+                problem.Title ??= ReasonPhrases.GetReasonPhrase(problem.Status ?? context.HttpContext.Response.StatusCode);
+                problem.Detail ??= problem switch
+                {
+                    HttpValidationProblemDetails => "Request validation failed.",
+                    { Status: StatusCodes.Status429TooManyRequests } => "Too many requests. Please try again later.",
+                    _ => problem.Title
+                };
                 problem.Extensions["success"] = false;
                 problem.Extensions["error"] = problem.Detail;
             };
