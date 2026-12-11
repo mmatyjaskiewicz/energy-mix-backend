@@ -17,7 +17,9 @@ public class ReservationServiceTests
         var chargerId = Guid.NewGuid();
         var startsAt = DateTime.UtcNow.AddDays(1);
 
-        await Assert.ThrowsAsync<InvalidHoursException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, hours));
+        var exception = await Assert.ThrowsAsync<BadRequestException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, hours));
+
+        Assert.Equal("Hours must be between 1 and 6.", exception.Message);
     }
 
     [Fact]
@@ -28,7 +30,7 @@ public class ReservationServiceTests
         var chargerId = Guid.NewGuid();
         var startsAt = DateTime.UtcNow.AddDays(-1);
 
-        var exception = await Assert.ThrowsAsync<InvalidReservationException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, 2));
+        var exception = await Assert.ThrowsAsync<BadRequestException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, 2));
 
         Assert.Equal("Start time must be in the future.", exception.Message);
     }
@@ -41,7 +43,7 @@ public class ReservationServiceTests
         var startsAt = DateTime.SpecifyKind(DateTime.UtcNow.AddDays(1), DateTimeKind.Unspecified);
         var chargerId = Guid.NewGuid();
 
-        var exception = await Assert.ThrowsAsync<InvalidReservationException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, 2));
+        var exception = await Assert.ThrowsAsync<BadRequestException>(() => service.CreateReservationAsync(Guid.NewGuid(), chargerId, startsAt, 2));
 
         Assert.Equal("Start time must include a UTC offset.", exception.Message);
     }
@@ -60,9 +62,8 @@ public class ReservationServiceTests
             .Callback<ReservationEntity>(entry => savedReservation = entry).ReturnsAsync(ReservationCreationResult.Created);
         var service = new ReservationService(repository.Object);
 
-        var (result, reservation) = await service.CreateReservationAsync(userId, chargerId, startsAt, hours);
+        var reservation = await service.CreateReservationAsync(userId, chargerId, startsAt, hours);
 
-        Assert.Equal(ReservationCreationResult.Created, result);
         Assert.NotNull(savedReservation);
         Assert.NotEqual(Guid.Empty, savedReservation.Id);
         Assert.Equal(userId, savedReservation.UserId);

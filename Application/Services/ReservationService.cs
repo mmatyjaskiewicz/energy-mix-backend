@@ -7,15 +7,15 @@ namespace Application.Services;
 
 public class ReservationService(IReservationRepository reservationRepository)
 {
-    public async Task<(ReservationCreationResult Result, ReservationResponse? Reservation)> CreateReservationAsync(Guid userId, Guid chargerId, DateTime startsAt, int hours)
+    public async Task<ReservationResponse> CreateReservationAsync(Guid userId, Guid chargerId, DateTime startsAt, int hours)
     {
-        if (chargerId == Guid.Empty) throw new InvalidReservationException("Charger ID is required.");
-        if (hours is < 1 or > 6) throw new InvalidHoursException();
-        if (startsAt.Kind == DateTimeKind.Unspecified) throw new InvalidReservationException("Start time must include a UTC offset.");
+        if (chargerId == Guid.Empty) throw new BadRequestException("Charger ID is required.");
+        if (hours is < 1 or > 6) throw new BadRequestException("Hours must be between 1 and 6.");
+        if (startsAt.Kind == DateTimeKind.Unspecified) throw new BadRequestException("Start time must include a UTC offset.");
 
         var startsAtUtc = startsAt.ToUniversalTime();
-        if (startsAtUtc <= DateTime.UtcNow) throw new InvalidReservationException("Start time must be in the future.");
-        if (startsAtUtc >= DateTime.MaxValue.AddHours(-hours)) throw new InvalidReservationException("End time is outside the supported range.");
+        if (startsAtUtc <= DateTime.UtcNow) throw new BadRequestException("Start time must be in the future.");
+        if (startsAtUtc >= DateTime.MaxValue.AddHours(-hours)) throw new BadRequestException("End time is outside the supported range.");
 
         var reservation = new ReservationEntity
         {
@@ -27,7 +27,13 @@ public class ReservationService(IReservationRepository reservationRepository)
         };
 
         var result = await reservationRepository.CreateReservationAsync(reservation);
-        return (result, result == ReservationCreationResult.Created ? ToResponse(reservation) : null);
+        return result switch
+        {
+            ReservationCreationResult.Created => ToResponse(reservation),
+            ReservationCreationResult.ChargerNotFound => throw new NotFoundException("Charger not found."),
+            ReservationCreationResult.TimeConflict => throw new ConflictException("Charger is already reserved for this time."),
+            _ => throw new InvalidOperationException("Unexpected reservation creation result.")
+        };
     }
 
     public async Task<List<ReservationResponse>> GetReservationsByUserIdAsync(Guid userId)
@@ -36,9 +42,9 @@ public class ReservationService(IReservationRepository reservationRepository)
         return reservations.Select(ToResponse).ToList();
     }
 
-    public Task<bool> DeleteReservationAsync(Guid reservationId, Guid userId)
+    public async Task DeleteReservationAsync(Guid reservationId, Guid userId)
     {
-        return reservationRepository.DeleteReservationAsync(reservationId, userId);
+        if (!await reservationRepository.DeleteReservationAsync(reservationId, userId)) throw new NotFoundException("Reservation not found.");
     }
 
     private static ReservationResponse ToResponse(ReservationEntity reservation)
