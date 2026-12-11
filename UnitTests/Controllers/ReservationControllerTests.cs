@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using Application.Interfaces;
+using Application.Exceptions;
 using Application.Services;
 using Domain.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Moq;
 using WebApi.Controllers;
 using WebApi.DTOs.Requests;
@@ -14,9 +14,9 @@ namespace UnitTests.Controllers;
 public class ReservationControllerTests
 {
     [Theory]
-    [InlineData(ReservationCreationResult.TimeConflict, StatusCodes.Status409Conflict)]
-    [InlineData(ReservationCreationResult.ChargerNotFound, StatusCodes.Status404NotFound)]
-    public async Task CreateReservation_ShouldReturnExpectedStatus_WhenChargerCannotBeReserved(ReservationCreationResult result, int statusCode)
+    [InlineData(ReservationCreationResult.TimeConflict, typeof(ConflictException), "Charger is already reserved for this time.")]
+    [InlineData(ReservationCreationResult.ChargerNotFound, typeof(NotFoundException), "Charger not found.")]
+    public async Task CreateReservation_ShouldThrowExpectedException_WhenChargerCannotBeReserved(ReservationCreationResult result, Type exceptionType, string message)
     {
         var userId = Guid.NewGuid();
         var repository = new Mock<IReservationRepository>();
@@ -24,25 +24,38 @@ public class ReservationControllerTests
         var controller = CreateController(repository.Object, userId);
         var request = new CreateReservationRequest(Guid.NewGuid(), DateTime.UtcNow.AddDays(1), 2);
 
-        var response = Assert.IsAssignableFrom<IStatusCodeActionResult>(await controller.CreateReservation(request));
+        var exception = await Assert.ThrowsAsync(exceptionType, () => controller.CreateReservation(request));
 
-        Assert.Equal(statusCode, response.StatusCode);
+        Assert.Equal(message, exception.Message);
     }
 
-    [Theory]
-    [InlineData(true, StatusCodes.Status204NoContent)]
-    [InlineData(false, StatusCodes.Status404NotFound)]
-    public async Task DeleteReservation_ShouldUseAuthenticatedUserId(bool deleted, int statusCode)
+    [Fact]
+    public async Task DeleteReservation_ShouldReturnNoContentForAuthenticatedOwner()
     {
         var userId = Guid.NewGuid();
         var reservationId = Guid.NewGuid();
         var repository = new Mock<IReservationRepository>();
-        repository.Setup(repo => repo.DeleteReservationAsync(reservationId, userId)).ReturnsAsync(deleted);
+        repository.Setup(repo => repo.DeleteReservationAsync(reservationId, userId)).ReturnsAsync(true);
         var controller = CreateController(repository.Object, userId);
 
-        var response = Assert.IsAssignableFrom<IStatusCodeActionResult>(await controller.DeleteReservation(reservationId));
+        var response = await controller.DeleteReservation(reservationId);
 
-        Assert.Equal(statusCode, response.StatusCode);
+        Assert.IsType<NoContentResult>(response);
+        repository.Verify(repo => repo.DeleteReservationAsync(reservationId, userId), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteReservation_ShouldThrowWhenReservationIsMissingForTheAuthenticatedUser()
+    {
+        var userId = Guid.NewGuid();
+        var reservationId = Guid.NewGuid();
+        var repository = new Mock<IReservationRepository>(MockBehavior.Strict);
+        repository.Setup(repo => repo.DeleteReservationAsync(reservationId, userId)).ReturnsAsync(false);
+        var controller = CreateController(repository.Object, userId);
+
+        var exception = await Assert.ThrowsAsync<NotFoundException>(() => controller.DeleteReservation(reservationId));
+
+        Assert.Equal("Reservation not found.", exception.Message);
         repository.Verify(repo => repo.DeleteReservationAsync(reservationId, userId), Times.Once);
     }
 

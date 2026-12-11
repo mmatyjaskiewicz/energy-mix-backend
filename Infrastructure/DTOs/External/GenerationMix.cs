@@ -4,9 +4,9 @@ namespace Infrastructure.DTOs.External;
 
 public class GenerationMix
 {
-    [JsonPropertyName("fuel")]
+    [JsonPropertyName("fuel"), JsonRequired]
     public string Fuel { get; set; } = string.Empty;
     
-    [JsonPropertyName("perc")]
+    [JsonPropertyName("perc"), JsonRequired]
     public decimal Perc { get; set; }
 }

@@ -18,10 +18,13 @@ public class Program
         if (app.Environment.IsDevelopment()) await app.Services.InitializeDatabaseAsync();
 
         app.UseHttpsRedirection();
+        app.UseRouting();
         app.UseCors(CorsExtensions.AllowFrontendPolicy);
         app.UseExceptionHandler();
+        app.UseStatusCodePages();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseRateLimiter();
 
         app.MapControllers();
         app.MapGet("/", () => "Energy Mix API is running");

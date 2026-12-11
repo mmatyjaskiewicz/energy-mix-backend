@@ -17,7 +17,9 @@ internal static class DatabaseSeeder
             new ChargerEntity { Id = Guid.NewGuid(), Name = "Charger 2", Location = "Manchester, United Kingdom" },
             new ChargerEntity { Id = Guid.NewGuid(), Name = "Charger 3", Location = "Birmingham, United Kingdom" },
             new ChargerEntity { Id = Guid.NewGuid(), Name = "Charger 4", Location = "Glasgow, United Kingdom" },
-            new ChargerEntity { Id = Guid.NewGuid(), Name = "Charger 5", Location = "Cardiff, United Kingdom" }
+            new ChargerEntity { Id = Guid.NewGuid(), Name = "Charger 5", Location = "Cardiff, United Kingdom" },
+            new ChargerEntity { Id = Guid.NewGuid(), Name = "Charger 6", Location = "Edinburgh, United Kingdom" },
+            new ChargerEntity { Id = Guid.NewGuid(), Name = "Charger 7", Location = "Bristol, United Kingdom" }
         };
 
         dbContext.Chargers.AddRange(chargers.Where(charger => !existingChargerNames.Contains(charger.Name)));

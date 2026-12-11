@@ -4,12 +4,12 @@ namespace Infrastructure.DTOs.External;
 
 public class GenerationInterval
 {
-    [JsonPropertyName("from")]
-    public DateTime From { get; set; }
+    [JsonPropertyName("from"), JsonRequired]
+    public DateTimeOffset From { get; set; }
     
-    [JsonPropertyName("to")]
-    public DateTime To { get; set; }
+    [JsonPropertyName("to"), JsonRequired]
+    public DateTimeOffset To { get; set; }
     
-    [JsonPropertyName("generationmix")]
+    [JsonPropertyName("generationmix"), JsonRequired]
     public List<GenerationMix> GenerationMix { get; set; } = new();
 }

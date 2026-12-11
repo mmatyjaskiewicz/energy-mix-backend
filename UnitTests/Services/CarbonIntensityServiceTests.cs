@@ -9,7 +9,7 @@ namespace UnitTests.Services;
 public class CarbonIntensityServiceTests
 {
     [Fact]
-    public async Task GetOptimalChargingWindowAsync_ShouldThrowInvalidHoursException_WhenHoursAreOutsideRange()
+    public async Task GetOptimalChargingWindowAsync_ShouldRejectHoursOutsideRange()
     {
         // Arrange
         var clientMock = new Mock<ICarbonIntensityClient>();
@@ -17,7 +17,7 @@ public class CarbonIntensityServiceTests
         var service = new CarbonIntensityService(clientMock.Object);
 
         // Act and Assert
-        await Assert.ThrowsAsync<InvalidHoursException>(() => service.GetOptimalChargingWindowAsync(0));
+        await Assert.ThrowsAsync<BadRequestException>(() => service.GetOptimalChargingWindowAsync(0));
     }
     
     [Fact]
@@ -76,7 +76,7 @@ public class CarbonIntensityServiceTests
     var clientMock = new Mock<ICarbonIntensityClient>();
 
     clientMock
-        .Setup(x => x.GetCarbonIntensityDataAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+        .Setup(x => x.GetCarbonIntensityDataAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
         .ReturnsAsync(response);
 
     var service = new CarbonIntensityService(clientMock.Object);
@@ -125,7 +125,7 @@ public class CarbonIntensityServiceTests
     private static Mock<ICarbonIntensityClient> CreateClientMock(GenerationResponse response)
     {
         var clientMock = new Mock<ICarbonIntensityClient>();
-        clientMock.Setup(client => client.GetCarbonIntensityDataAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(response);
+        clientMock.Setup(client => client.GetCarbonIntensityDataAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(response);
         return clientMock;
     }
 
