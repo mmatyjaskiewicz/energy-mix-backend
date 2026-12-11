@@ -1,8 +1,11 @@
-using Application.Interfaces;
+using Application.DTOs.Responses;
+using Application.Exceptions;
 using Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using WebApi.DTOs.Requests;
+using WebApi.Extensions;
 
 namespace WebApi.Controllers;
 
@@ -12,39 +15,30 @@ namespace WebApi.Controllers;
 public class ReservationController(ReservationService reservationService) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> CreateReservation(CreateReservationRequest request)
+    [EnableRateLimiting(RateLimitingExtensions.ReservationWritePolicy)]
+    public async Task<ActionResult<ReservationResponse>> CreateReservation(CreateReservationRequest request)
     {
-        if (!TryGetUserId(out var userId)) return Unauthorized();
-
-        var (result, reservation) = await reservationService.CreateReservationAsync(userId, request.ChargerId, request.StartsAt, request.Hours);
-        return result switch
-        {
-            ReservationCreationResult.Created => StatusCode(StatusCodes.Status201Created, reservation),
-            ReservationCreationResult.ChargerNotFound => NotFound(new { success = false, error = "Charger not found." }),
-            ReservationCreationResult.TimeConflict => Conflict(new { success = false, error = "Charger is already reserved for this time." }),
-            _ => throw new InvalidOperationException("Unexpected reservation creation result.")
-        };
+        var reservation = await reservationService.CreateReservationAsync(GetUserId(), request.ChargerId, request.StartsAt, request.Hours);
+        return StatusCode(StatusCodes.Status201Created, reservation);
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetReservations()
+    public async Task<ActionResult<List<ReservationResponse>>> GetReservations()
     {
-        if (!TryGetUserId(out var userId)) return Unauthorized();
-
-        return Ok(await reservationService.GetReservationsByUserIdAsync(userId));
+        return Ok(await reservationService.GetReservationsByUserIdAsync(GetUserId()));
     }
 
     [HttpDelete("{id:guid}")]
+    [EnableRateLimiting(RateLimitingExtensions.ReservationWritePolicy)]
     public async Task<IActionResult> DeleteReservation(Guid id)
     {
-        if (!TryGetUserId(out var userId)) return Unauthorized();
-
-        var deleted = await reservationService.DeleteReservationAsync(id, userId);
-        return deleted ? NoContent() : NotFound(new { success = false, error = "Reservation not found." });
+        await reservationService.DeleteReservationAsync(id, GetUserId());
+        return NoContent();
     }
 
-    private bool TryGetUserId(out Guid userId)
+    private Guid GetUserId()
     {
-        return Guid.TryParse(User.FindFirst("userId")?.Value, out userId);
+        if (!Guid.TryParse(User.FindFirst("userId")?.Value, out var userId)) throw new UnauthorizedException("Invalid user session.");
+        return userId;
     }
 }
