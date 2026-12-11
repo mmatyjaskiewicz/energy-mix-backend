@@ -1,58 +1,73 @@
-# Energy Mix API
+# Energy Mix — backend
 
-Energy Mix API is a .NET Web API application that integrates with the UK Carbon Intensity API to analyze electricity generation sources and identify the most environmentally friendly charging periods for electric vehicles.
+Backend aplikacji Energy Mix udostępnia prognozy brytyjskiego miksu energetycznego, oblicza czyste okna ładowania i obsługuje konta użytkowników oraz rezerwacje ładowarek.
 
-The application provides energy mix statistics, clean energy calculations, and optimal EV charging window recommendations based on forecasted generation data.
+## Stack technologiczny
 
-## Features
+- C# i .NET 8 z ASP.NET Core Web API
+- Domain, Application, Infrastructure i WebApi
+- Entity Framework Core i PostgreSQL
+- JWT w ciasteczku HttpOnly oraz BCrypt
+- FluentValidation, globalna obsługa błędów i rate limiting
+- xUnit i Moq
+- Docker Compose
 
-- Integration with Carbon Intensity API
-- Daily energy mix analysis
-- Clean energy percentage calculation
-- Optimal EV charging window calculation
-- Global exception handling
-- RESTful API endpoints
-- Docker support
-- Unit tests
+## Funkcjonalności
 
-## Tech Stack
+- Pobieranie prognozy miksu energetycznego z UK Carbon Intensity API
+- Obliczanie udziału czystej energii i rekomendowanego okna ładowania
+- Rejestracja, logowanie, wylogowanie i odtwarzanie sesji użytkownika
+- Publiczna lista siedmiu przykładowych ładowarek w Wielkiej Brytanii
+- Tworzenie, przeglądanie i anulowanie własnych rezerwacji
+- Walidacja danych, konfliktów rezerwacji i terminów z przeszłości
+- Ujednolicone odpowiedzi błędów oraz ograniczanie liczby żądań
 
-- C#
-- .NET 8
-- ASP.NET Core Web API
-- xUnit
-- Moq
-- Docker
+## Uruchomienie całej aplikacji lokalnie
 
-## Architecture
+Wymagany jest Docker Desktop lub Docker Engine z Docker Compose v2 oraz dostęp do publicznego repozytorium frontendu.
 
-The project follows a layered architecture and includes:
+```powershell
+git clone https://github.com/mmatyjaskiewicz/energy-mix-backend.git
+cd energy-mix-backend
+Copy-Item .env.example .env
+docker compose up --build
+```
 
-- Controllers
-- Services
-- HTTP Client abstraction
-- DTOs
-- Custom Exceptions
-- Global Exception Handler
-- Dependency Injection
+Compose uruchamia PostgreSQL, API oraz frontend pobrany z gałęzi `development` repozytorium frontendowego. Przy pierwszym starcie pobranie zależności i zbudowanie obrazów może zająć kilka minut. Migracje i przykładowe dane są przygotowywane przez API w środowisku `Development`.
 
-## API Endpoints
+- Frontend: [http://localhost:4200](http://localhost:4200)
+- API: [http://localhost:8080](http://localhost:8080)
+- PostgreSQL z hosta: `localhost:5433`
 
-### Get Energy Mix
+Lokalny seeder tworzy siedem ładowarek i konto demonstracyjne: użytkownik `User`, hasło `password`. Są to dane wyłącznie do lokalnego developmentu.
 
-GET /api/carbonintensity/energy-mix
+Aby zakończyć działanie, użyj `Ctrl+C`, a następnie:
 
-Returns daily energy mix statistics and clean energy percentages.
+```powershell
+docker compose down
+```
 
-### Find Optimal Charging Window
+Plik `.env` jest używany lokalnie do konfiguracji bazy i API. Wartości startowe znajdują się w `.env.example`; można je zmienić przed uruchomieniem Compose. Nie należy używać przykładowego klucza JWT ani hasła do bazy poza lokalnym środowiskiem.
 
-POST /api/carbonintensity/charging-window
+## Uruchomienie samego backendu
 
-Request:
+Wymagane są .NET 8 SDK oraz lokalny PostgreSQL. Ustaw `ConnectionStrings__DefaultConnection` i pozostałe wymagane wartości w środowisku albo w lokalnym pliku `.env`, a następnie uruchom:
 
-json
-{
-"hours": 4
-}
+```powershell
+dotnet run --project WebApi
+```
 
-Returns the optimal charging window with the highest average clean energy percentage.
+Testy jednostkowe można uruchomić z katalogu repozytorium:
+
+```powershell
+dotnet test
+```
+
+## Endpointy API
+
+- `GET /api/carbonintensity/energy-mix` — prognoza miksu energetycznego
+- `POST /api/carbonintensity/charging-window` — najlepsze okno dla zadanej długości ładowania
+- `GET /api/chargers` — publiczna lista ładowarek
+- `POST /api/auth/register` i `POST /api/auth/login` — rejestracja i logowanie
+- `GET /api/auth/me` i `POST /api/auth/logout` — sesja użytkownika
+- `GET /api/reservations`, `POST /api/reservations` i `DELETE /api/reservations/{id}` — rezerwacje zalogowanego użytkownika
