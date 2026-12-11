@@ -29,6 +29,23 @@ services:
       ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-energy_mix};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - ./.env:/app/.env:ro
+    networks:
+      default:
+        aliases:
+          - api
+
+  frontend:
+    build:
+      context: https://github.com/mmatyjaskiewicz/energy-mix-frontend.git#development
+    depends_on:
+      - energymix.api
+    ports:
+      - "127.0.0.1:4200:80"
+    environment:
+      API_UPSTREAM: http://api:8080
 
 volumes:
   postgres_data:
+
+networks:
+  default:
