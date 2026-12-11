@@ -2,6 +2,8 @@
 
 Backend aplikacji Energy Mix udostępnia prognozy brytyjskiego miksu energetycznego, oblicza czyste okna ładowania i obsługuje konta użytkowników oraz rezerwacje ładowarek.
 
+> **Wdrożona aplikacja:** [Otwórz Energy Mix](https://energy-mix-frontend-hn7h.onrender.com)
+
 ## Stack technologiczny
 
 - C# i .NET 8 z ASP.NET Core Web API
