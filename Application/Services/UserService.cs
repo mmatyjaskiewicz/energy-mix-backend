@@ -1,14 +1,15 @@
 using Application.DTOs.Responses;
 using Application.Interfaces;
+using Application.Exceptions;
 using Domain.Entities;
 
 namespace Application.Services;
 
 public class UserService(IUserRepository userRepository, IPasswordHasher passwordHasher)
 {
-    public async Task<UserResponse?> CreateUserAsync(string username, string password)
+    public async Task<UserResponse> CreateUserAsync(string username, string password)
     {
-        if (await userRepository.UserExistsAsync(username)) return null;
+        if (await userRepository.UserExistsAsync(username)) throw new ConflictException("Username is already taken.");
 
         var user = new UserEntity
         {
@@ -21,10 +22,10 @@ public class UserService(IUserRepository userRepository, IPasswordHasher passwor
         return new UserResponse(user.Id, user.Username);
     }
 
-    public async Task<UserResponse?> AuthenticateAsync(string username, string password)
+    public async Task<UserResponse> AuthenticateAsync(string username, string password)
     {
         var user = await userRepository.GetUserByUsernameAsync(username);
-        if (user is null || !passwordHasher.VerifyPassword(password, user.PasswordHash)) return null;
+        if (user is null || !passwordHasher.VerifyPassword(password, user.PasswordHash)) throw new UnauthorizedException("Incorrect username or password.");
 
         return new UserResponse(user.Id, user.Username);
     }
@@ -40,9 +41,9 @@ public class UserService(IUserRepository userRepository, IPasswordHasher passwor
         return user is null ? null : new UserResponse(user.Id, user.Username);
     }
 
-    public async Task<UserResponse?> GetUserByIdAsync(Guid userId)
+    public async Task<UserResponse> GetUserByIdAsync(Guid userId)
     {
-        var user = await userRepository.GetUserByIdAsync(userId);
-        return user is null ? null : new UserResponse(user.Id, user.Username);
+        var user = await userRepository.GetUserByIdAsync(userId) ?? throw new NotFoundException("User not found.");
+        return new UserResponse(user.Id, user.Username);
     }
 }

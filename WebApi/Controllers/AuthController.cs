@@ -1,5 +1,7 @@
 using Application.Services;
 using Infrastructure.Authentication;
+using Application.DTOs.Responses;
+using Application.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -14,21 +16,17 @@ public class AuthController(UserService userService, TokenService tokenService, 
 {
     [HttpPost("register")]
     [EnableRateLimiting(RateLimitingExtensions.AuthenticationPolicy)]
-    public async Task<IActionResult> Register(RegisterRequest request)
+    public async Task<ActionResult<UserResponse>> Register(RegisterRequest request)
     {
         var user = await userService.CreateUserAsync(request.Username, request.Password);
-        if (user is null) return Conflict(new { success = false, error = "Username is already taken." });
-
         return StatusCode(StatusCodes.Status201Created, user);
     }
 
     [HttpPost("login")]
     [EnableRateLimiting(RateLimitingExtensions.AuthenticationPolicy)]
-    public async Task<IActionResult> Login(LoginRequest request)
+    public async Task<ActionResult<UserResponse>> Login(LoginRequest request)
     {
         var user = await userService.AuthenticateAsync(request.Username, request.Password);
-        if (user is null) return Unauthorized();
-
         var (token, expiresAt) = tokenService.GenerateToken(user);
         Response.Cookies.Append("jwt", token, GetCookieOptions(expiresAt));
         return Ok(user);
@@ -44,12 +42,12 @@ public class AuthController(UserService userService, TokenService tokenService, 
 
     [Authorize]
     [HttpGet("me")]
-    public async Task<IActionResult> Me()
+    public async Task<ActionResult<UserResponse>> Me()
     {
-        if (!Guid.TryParse(User.FindFirst("userId")?.Value, out var userId)) return Unauthorized();
+        if (!Guid.TryParse(User.FindFirst("userId")?.Value, out var userId)) throw new UnauthorizedException("Invalid user session.");
 
         var user = await userService.GetUserByIdAsync(userId);
-        return user is null ? NotFound() : Ok(user);
+        return Ok(user);
     }
 
     private CookieOptions GetCookieOptions(DateTimeOffset? expires = null)
