@@ -1,10 +1,8 @@
-# Energy Mix — backend
+# Energy Mix - backend
 
 The backend for Energy Mix provides UK electricity generation forecasts, calculates clean charging windows, and manages user accounts and charger reservations.
 
 > **Live application:** [Open Energy Mix](https://energy-mix-frontend-hn7h.onrender.com)
-
-This repository includes an [`AGENTS.md`](AGENTS.md) file with repository-specific contribution guidance, including branch and merge rules.
 
 ## Tech stack
 
@@ -37,7 +35,9 @@ Copy-Item .env.example .env
 docker compose up --build
 ```
 
-Compose starts PostgreSQL, the API, and the frontend fetched from the frontend repository's `development` branch. The first startup may take a few minutes while dependencies and images are downloaded and built. The API applies migrations and sample data in the `Development` environment.
+Compose starts PostgreSQL, the API, and the frontend fetched from the frontend repository's `development` branch. The first startup may take a few minutes while dependencies and images are downloaded and built.
+
+By default, Compose starts the API with `ASPNETCORE_ENVIRONMENT=Development`. In this environment, the API applies database migrations and seeds sample data.
 
 - Frontend: [http://localhost:4200](http://localhost:4200)
 - API: [http://localhost:8080](http://localhost:8080)
@@ -69,9 +69,13 @@ dotnet test
 
 ## API endpoints
 
-- `GET /api/carbonintensity/energy-mix` — energy mix forecast
-- `POST /api/carbonintensity/charging-window` — best window for the requested charging duration
-- `GET /api/chargers` — public charger catalog
-- `POST /api/auth/register` and `POST /api/auth/login` — registration and login
-- `GET /api/auth/me` and `POST /api/auth/logout` — user session
-- `GET /api/reservations`, `POST /api/reservations`, and `DELETE /api/reservations/{id}` — reservations for the signed-in user
+- `GET /api/carbonintensity/energy-mix` - energy mix forecast
+- `POST /api/carbonintensity/charging-window` - best window for the requested charging duration
+- `GET /api/chargers` - public charger catalog
+- `POST /api/auth/register` and `POST /api/auth/login` - registration and login
+- `GET /api/auth/me` and `POST /api/auth/logout` - user session
+- `GET /api/reservations`, `POST /api/reservations`, and `DELETE /api/reservations/{id}` - reservations for the signed-in user
+
+## Contributing
+
+See [`AGENTS.md`](AGENTS.md) for this repository's branch and merge rules.
