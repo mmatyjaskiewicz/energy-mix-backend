@@ -24,7 +24,7 @@ public class CarbonIntensityServiceTests
     public async Task GetOptimalChargingWindowAsync_ShouldReturnBestChargingWindow()
     {
     // Arrange
-    var start = new DateTime(2026, 1, 1, 0, 0, 0);
+    var start = GetTodayStartUtc();
 
     var response = new GenerationResponse
     {
@@ -93,7 +93,7 @@ public class CarbonIntensityServiceTests
     [Fact]
     public async Task GetEnergyMixAsync_ShouldAverageAvailableIntervals()
     {
-        var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var start = GetTodayStartUtc();
         var response = new GenerationResponse
         {
             Intervals = [
@@ -110,10 +110,33 @@ public class CarbonIntensityServiceTests
         Assert.Equal(30m, day.CleanEnergyPercentage);
     }
 
+    [Fact]
+    public async Task GetEnergyMixAsync_ShouldIgnoreIntervalsBeforeTheRequestedDay()
+    {
+        var londonZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+        var today = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, londonZone).Date;
+        var yesterdayStart = TimeZoneInfo.ConvertTimeToUtc(today.AddDays(-1), londonZone);
+        var todayStart = TimeZoneInfo.ConvertTimeToUtc(today, londonZone);
+        var response = new GenerationResponse
+        {
+            Intervals = [
+                CreateInterval(yesterdayStart, 30, CreateMix("wind", 100)),
+                CreateInterval(todayStart, 30, CreateMix("wind", 20), CreateMix("gas", 80))
+            ]
+        };
+        var service = new CarbonIntensityService(CreateClientMock(response).Object);
+
+        var result = await service.GetEnergyMixAsync(3);
+        var day = Assert.Single(result);
+
+        Assert.Equal(DateOnly.FromDateTime(today), day.Date);
+        Assert.Equal(20m, day.CleanEnergyPercentage);
+    }
+
     [Theory, InlineData(1), InlineData(2)]
     public async Task GetOptimalChargingWindowAsync_ShouldRejectIncompleteForecast(int intervalCount)
     {
-        var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var start = GetTodayStartUtc();
         var intervals = new List<GenerationInterval> { CreateInterval(start, 30, CreateMix("wind", 90)) };
         if (intervalCount > 1) intervals.Add(CreateInterval(start.AddHours(1), 30, CreateMix("wind", 95)));
 
@@ -127,6 +150,13 @@ public class CarbonIntensityServiceTests
         var clientMock = new Mock<ICarbonIntensityClient>();
         clientMock.Setup(client => client.GetCarbonIntensityDataAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(response);
         return clientMock;
+    }
+
+    private static DateTime GetTodayStartUtc()
+    {
+        var londonZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+        var today = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, londonZone).Date;
+        return TimeZoneInfo.ConvertTimeToUtc(today, londonZone);
     }
 
     private static GenerationInterval CreateInterval(DateTime from, int durationMinutes, params GenerationMix[] generationMix) => new() { From = from, To = from.AddMinutes(durationMinutes), GenerationMix = generationMix.ToList() };
