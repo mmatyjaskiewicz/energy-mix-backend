@@ -1,30 +1,34 @@
 # Energy Mix — backend
 
-Backend aplikacji Energy Mix udostępnia prognozy brytyjskiego miksu energetycznego, oblicza czyste okna ładowania i obsługuje konta użytkowników oraz rezerwacje ładowarek.
+The backend for Energy Mix provides UK electricity generation forecasts, calculates clean charging windows, and manages user accounts and charger reservations.
 
-## Stack technologiczny
+> **Live application:** [Open Energy Mix](https://energy-mix-frontend-hn7h.onrender.com)
 
-- C# i .NET 8 z ASP.NET Core Web API
-- Domain, Application, Infrastructure i WebApi
-- Entity Framework Core i PostgreSQL
-- JWT w ciasteczku HttpOnly oraz BCrypt
-- FluentValidation, globalna obsługa błędów i rate limiting
-- xUnit i Moq
+This repository includes an [`AGENTS.md`](AGENTS.md) file with repository-specific contribution guidance, including branch and merge rules.
+
+## Tech stack
+
+- C# and .NET 8 with ASP.NET Core Web API
+- Domain, Application, Infrastructure, and WebApi projects
+- Entity Framework Core and PostgreSQL
+- JWT in an HttpOnly cookie and BCrypt password hashing
+- FluentValidation, global error handling, and rate limiting
+- xUnit and Moq
 - Docker Compose
 
-## Funkcjonalności
+## Features
 
-- Pobieranie prognozy miksu energetycznego z UK Carbon Intensity API
-- Obliczanie udziału czystej energii i rekomendowanego okna ładowania
-- Rejestracja, logowanie, wylogowanie i odtwarzanie sesji użytkownika
-- Publiczna lista siedmiu przykładowych ładowarek w Wielkiej Brytanii
-- Tworzenie, przeglądanie i anulowanie własnych rezerwacji
-- Walidacja danych, konfliktów rezerwacji i terminów z przeszłości
-- Ujednolicone odpowiedzi błędów oraz ograniczanie liczby żądań
+- UK Carbon Intensity API integration
+- Clean energy percentages and recommended charging windows
+- User registration, login, logout, and session restoration
+- Public catalog of seven sample chargers in the United Kingdom
+- Create, list, and cancel a user's own reservations
+- Input, reservation conflict, and past-time validation
+- Consistent error responses and request rate limiting
 
-## Uruchomienie całej aplikacji lokalnie
+## Run the full application locally
 
-Wymagany jest Docker Desktop lub Docker Engine z Docker Compose v2 oraz dostęp do publicznego repozytorium frontendu.
+You need Docker Desktop or Docker Engine with Docker Compose v2, and access to the public frontend repository.
 
 ```powershell
 git clone https://github.com/mmatyjaskiewicz/energy-mix-backend.git
@@ -33,41 +37,41 @@ Copy-Item .env.example .env
 docker compose up --build
 ```
 
-Compose uruchamia PostgreSQL, API oraz frontend pobrany z gałęzi `development` repozytorium frontendowego. Przy pierwszym starcie pobranie zależności i zbudowanie obrazów może zająć kilka minut. Migracje i przykładowe dane są przygotowywane przez API w środowisku `Development`.
+Compose starts PostgreSQL, the API, and the frontend fetched from the frontend repository's `development` branch. The first startup may take a few minutes while dependencies and images are downloaded and built. The API applies migrations and sample data in the `Development` environment.
 
 - Frontend: [http://localhost:4200](http://localhost:4200)
 - API: [http://localhost:8080](http://localhost:8080)
-- PostgreSQL z hosta: `localhost:5433`
+- PostgreSQL from the host: `localhost:5433`
 
-Lokalny seeder tworzy siedem ładowarek i konto demonstracyjne: użytkownik `User`, hasło `password`. Są to dane wyłącznie do lokalnego developmentu.
+The local seeder adds seven chargers and a demo account: username `User`, password `password`. These credentials are for local development only.
 
-Aby zakończyć działanie, użyj `Ctrl+C`, a następnie:
+To stop the application, press `Ctrl+C`, then run:
 
 ```powershell
 docker compose down
 ```
 
-Plik `.env` jest używany lokalnie do konfiguracji bazy i API. Wartości startowe znajdują się w `.env.example`; można je zmienić przed uruchomieniem Compose. Nie należy używać przykładowego klucza JWT ani hasła do bazy poza lokalnym środowiskiem.
+The local `.env` file configures the database and API. Starting values are provided in `.env.example`; change them before starting Compose if needed. Do not use the sample JWT key or database password outside local development.
 
-## Uruchomienie samego backendu
+## Run only the backend
 
-Wymagane są .NET 8 SDK oraz lokalny PostgreSQL. Ustaw `ConnectionStrings__DefaultConnection` i pozostałe wymagane wartości w środowisku albo w lokalnym pliku `.env`, a następnie uruchom:
+You need the .NET 8 SDK and a local PostgreSQL instance. Set `ConnectionStrings__DefaultConnection` and the other required values in your environment or a local `.env` file, then run:
 
 ```powershell
 dotnet run --project WebApi
 ```
 
-Testy jednostkowe można uruchomić z katalogu repozytorium:
+Run the unit tests from the repository root with:
 
 ```powershell
 dotnet test
 ```
 
-## Endpointy API
+## API endpoints
 
-- `GET /api/carbonintensity/energy-mix` — prognoza miksu energetycznego
-- `POST /api/carbonintensity/charging-window` — najlepsze okno dla zadanej długości ładowania
-- `GET /api/chargers` — publiczna lista ładowarek
-- `POST /api/auth/register` i `POST /api/auth/login` — rejestracja i logowanie
-- `GET /api/auth/me` i `POST /api/auth/logout` — sesja użytkownika
-- `GET /api/reservations`, `POST /api/reservations` i `DELETE /api/reservations/{id}` — rezerwacje zalogowanego użytkownika
+- `GET /api/carbonintensity/energy-mix` — energy mix forecast
+- `POST /api/carbonintensity/charging-window` — best window for the requested charging duration
+- `GET /api/chargers` — public charger catalog
+- `POST /api/auth/register` and `POST /api/auth/login` — registration and login
+- `GET /api/auth/me` and `POST /api/auth/logout` — user session
+- `GET /api/reservations`, `POST /api/reservations`, and `DELETE /api/reservations/{id}` — reservations for the signed-in user

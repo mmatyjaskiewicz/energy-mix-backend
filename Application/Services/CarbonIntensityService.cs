@@ -133,14 +133,17 @@ public class CarbonIntensityService(ICarbonIntensityClient carbonIntensityClient
         
         var rawData = await carbonIntensityClient.GetCarbonIntensityDataAsync(from, to, cancellationToken);
         
-        return SplitByDay(rawData);
+        return SplitByDay(rawData, from, to);
     }
     
-    private List<DailyGenerationData> SplitByDay(GenerationResponse dataToSplit)
+    private List<DailyGenerationData> SplitByDay(GenerationResponse dataToSplit, DateTime from, DateTime to)
     {
         var londonZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
 
-        var groupedByDay = dataToSplit.Intervals.GroupBy(x => TimeZoneInfo.ConvertTimeFromUtc(x.From, londonZone).Date);
+        var groupedByDay = dataToSplit.Intervals
+            .Where(interval => interval.From >= from && interval.From < to)
+            .OrderBy(interval => interval.From)
+            .GroupBy(interval => TimeZoneInfo.ConvertTimeFromUtc(interval.From, londonZone).Date);
         
         var dailyResponses = groupedByDay
             .Select(day => new DailyGenerationData
